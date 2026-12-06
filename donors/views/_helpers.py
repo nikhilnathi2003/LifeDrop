@@ -24,3 +24,13 @@ def remember_recent(request, key, value, limit=RECENT_LIMIT):
     items.insert(0, value)
     request.session[key] = items[:limit]
     request.session.modified = True
+
+
+class SafePaginationMixin:
+    """ListView mixin: ?page=abc or ?page=999 shows the first / last page
+    instead of a 404 (Paginator.get_page does the clamping)."""
+
+    def paginate_queryset(self, queryset, page_size):
+        paginator = self.get_paginator(queryset, page_size)
+        page = paginator.get_page(self.request.GET.get(self.page_kwarg))
+        return paginator, page, page.object_list, page.has_other_pages()
