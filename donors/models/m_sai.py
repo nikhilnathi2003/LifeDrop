@@ -49,7 +49,7 @@ class GuestOffer(models.Model):
     request = models.ForeignKey(BloodRequest, on_delete=models.CASCADE,
                                 related_name="guest_offers")
     name = models.CharField(max_length=80)
-    phone = models.CharField(max_length=20)
+    phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
     blood_type = models.ForeignKey(BloodType, on_delete=models.SET_NULL,
                                    null=True, blank=True)
@@ -63,3 +63,30 @@ class GuestOffer(models.Model):
 
     def __str__(self):
         return f"Guest offer by {self.name} for {self.request}"
+
+
+class Report(models.Model):
+    """A flag raised on a request that looks like spam, fake or a duplicate.
+
+    Anyone can report (guests too); admins review reports in the admin site.
+    """
+    REASONS = [
+        ("spam", "Spam or scam"),
+        ("fake", "Looks fake"),
+        ("duplicate", "Duplicate request"),
+        ("other", "Other"),
+    ]
+    request = models.ForeignKey(BloodRequest, on_delete=models.CASCADE, related_name="reports")
+    reporter = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="reports_made")
+    reason = models.CharField(max_length=20, choices=REASONS)
+    details = models.TextField(blank=True)
+    resolved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        app_label = "donors"
+        ordering = ["resolved", "-created_at"]
+
+    def __str__(self):
+        return f"{self.get_reason_display()} on {self.request}"
