@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-5wu@2=92y^r$%aoc)$&ssp1bw#tul&bcy!zo5xumiog6$w+4f4'
+# Week 10 (deployment): real deployments pass these in as environment variables
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-5wu@2=92y^r$%aoc)$&ssp1bw#tul&bcy!zo5xumiog6$w+4f4')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
 
 
 # Application definition
@@ -37,11 +41,16 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Week 7: REST (Django REST Framework) and GraphQL (graphene-django)
+    'rest_framework',
+    'graphene_django',
     'donors',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Week 10: WhiteNoise serves the collected static files under gunicorn/uvicorn
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -77,7 +86,8 @@ WSGI_APPLICATION = 'lifedrop.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        # docker-compose points this at a shared volume (web + celery worker)
+        'NAME': os.environ.get('DJANGO_DB_PATH', BASE_DIR / 'db.sqlite3'),
     }
 }
 
@@ -118,12 +128,55 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'      # collectstatic target (Docker)
+# the staticfiles/ folder only exists after collectstatic (Docker); in development
+# runserver serves static files itself, so WhiteNoise's warning is just noise
+import warnings  # noqa: E402
+warnings.filterwarnings('ignore', message='No directory at: .*staticfiles')
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
 
 # Uploaded files (requisition photos, donor-card documents)
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# lec10b: sessions are stored in the database (the default engine), last two
+# weeks unless set_expiry() changes it, and survive closing the browser
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+# Week 5 security: when the site runs in production behind HTTPS (DEBUG off),
+# cookies are only sent over HTTPS, HTTP is redirected and HSTS is turned on.
+# DJANGO_HTTPS=0 keeps plain HTTP for a local `docker run` with DEBUG off.
+SESSION_COOKIE_HTTPONLY = True
+USE_HTTPS = not DEBUG and os.environ.get('DJANGO_HTTPS', '1') == '1'
+if USE_HTTPS:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+CSRF_TRUSTED_ORIGINS = [h for h in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if h]
+
+# Week 7: Django REST Framework. Log in with the site session or HTTP Basic;
+# anyone may read, only logged-in users may write.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticatedOrReadOnly'],
+}
+
+# Week 7: GraphQL schema served at /graphql/
+GRAPHENE = {'SCHEMA': 'donors.schema.schema'}
 
 # Authentication redirects
 LOGIN_URL = 'login'
@@ -132,3 +185,27 @@ LOGOUT_REDIRECT_URL = 'home'
 
 # Email: print password-reset messages to the console in development
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+DEFAULT_FROM_EMAIL = 'LifeDrop <noreply@lifedrop.app>'
+# Week 8: send notification emails on a background thread (False = send inline)
+EMAIL_IN_BACKGROUND = True
+
+# Week 9: Celery task queue. With no broker (the default) tasks run eagerly in
+# the web process; docker-compose sets RabbitMQ and turns eager mode off.
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'memory://')
+CELERY_TASK_ALWAYS_EAGER = os.environ.get('CELERY_TASK_ALWAYS_EAGER', '1') == '1'
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_ACKS_LATE = True            # re-run a task if a worker dies mid-way
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    'daily-drive-reminders': {'task': 'donors.tasks.send_drive_reminders',
+                              'schedule': 60 * 60 * 24},
+}
+
+# messages.error() -> Bootstrap's "alert-danger" (Django's default tag is "error",
+# which Bootstrap has no style for, so error alerts showed up uncoloured)
+from django.contrib.messages import constants as message_constants  # noqa: E402
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
+
+# Uploads: keep files reasonably small
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

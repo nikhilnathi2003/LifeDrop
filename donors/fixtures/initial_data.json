@@ -327,5 +327,84 @@
       "comment": "Kind and organised. Thank you for coordinating.",
       "created_at": "2026-10-28T09:00:00Z"
     }
+  },
+  {
+    "model": "donors.donationdrive",
+    "pk": 1,
+    "fields": {
+      "title": "University of Windsor Blood Drive",
+      "date": "2026-12-05",
+      "start_time": "10:00:00",
+      "end_time": "16:00:00",
+      "place": "CAW Student Centre",
+      "city": "Windsor",
+      "slots": 40,
+      "urgency": "urgent",
+      "description": "",
+      "blood_types_needed": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "model": "donors.donationdrive",
+    "pk": 2,
+    "fields": {
+      "title": "Erie Shores Community Camp",
+      "date": "2026-12-12",
+      "start_time": "09:00:00",
+      "end_time": "14:00:00",
+      "place": "Erie Shores HealthCare",
+      "city": "Leamington",
+      "slots": 25,
+      "urgency": "normal",
+      "description": "",
+      "blood_types_needed": [
+        5,
+        7
+      ]
+    }
+  },
+  {
+    "model": "donors.donationdrive",
+    "pk": 3,
+    "fields": {
+      "title": "Holiday Critical-Stock Drive",
+      "date": "2026-12-20",
+      "start_time": "08:00:00",
+      "end_time": "18:00:00",
+      "place": "Windsor Regional Hospital",
+      "city": "Windsor",
+      "slots": 60,
+      "urgency": "critical",
+      "description": "",
+      "blood_types_needed": [
+        2,
+        4,
+        6,
+        8
+      ]
+    }
+  },
+  {
+    "model": "donors.donationdrive",
+    "pk": 4,
+    "fields": {
+      "title": "New Year Donor Meetup",
+      "date": "2027-01-03",
+      "start_time": "11:00:00",
+      "end_time": "15:00:00",
+      "place": "Downtown Windsor Library",
+      "city": "Windsor",
+      "slots": 30,
+      "urgency": "normal",
+      "description": "",
+      "blood_types_needed": [
+        1,
+        3
+      ]
+    }
   }
 ]
