@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Bookings: {{ drive.title }} – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'drives' %}">Drives</a></li>
+    <li class="breadcrumb-item active">Bookings</li>
+  </ol></nav>
+  <h2 class="ld-section-title mb-1">{{ drive.title }}</h2>
+  <p class="text-muted">{{ drive.date|date:"D, M j, Y" }} · {{ drive.place }}, {{ drive.city }} ·
+    <strong>{{ bookings|length }}</strong> of {{ drive.slots }} seats booked</p>
+  <div class="ld-feature h-auto">
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Member</th><th>Booked</th></tr></thead>
+        <tbody>
+        {% for b in bookings %}
+          <tr><td>{{ forloop.counter }}</td><td>{{ b.name }}</td><td>{{ b.email }}</td><td>{{ b.phone|default:"–" }}</td>
+            <td>{% if b.user %}{{ b.user.username }}{% else %}<span class="text-muted">guest</span>{% endif %}</td>
+            <td class="small text-muted">{{ b.created_at|date:"M j, H:i" }}</td></tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No bookings yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-lg-8">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'article_list' %}">Learn</a></li>
+      <li class="breadcrumb-item active">{{ article.get_category_display }}</li>
+    </ol></nav>
+    {% if not article.is_published %}<div class="alert alert-warning small">Draft: only organisers can see this article.</div>{% endif %}
+    <span class="ld-chip">{{ article.get_category_display }}</span>
+    <h1 class="ld-section-title mt-2">{{ article.title }}</h1>
+    <p class="lead text-muted">{{ article.summary }}</p>
+    <p class="small text-muted"><i class="bi bi-calendar3"></i> {{ article.created_at|date:"F j, Y" }}{% if article.author %} · by {{ article.author.get_full_name|default:article.author.username }}{% endif %}</p>
+    <div class="ld-feature h-auto">{{ article.body|linebreaks }}</div>
+    {% if perms.donors.change_article %}
+      <a href="{% url 'admin:donors_article_change' article.pk %}" class="btn btn-sm btn-light mt-3"><i class="bi bi-pencil"></i> Edit in admin</a>
+    {% endif %}
+
+    {% if more %}
+    <h6 class="fw-bold mt-4">More {{ article.get_category_display|lower }}</h6>
+    <ul class="list-unstyled">
+      {% for m in more %}<li class="mb-1"><a href="{{ m.get_absolute_url }}">{{ m.title }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <a href="{% url 'article_list' %}" class="btn btn-outline-primary btn-sm mt-2"><i class="bi bi-arrow-left"></i> All articles</a>
+  </div></div>
+</div>
+{% endblock %}

@@ -5,7 +5,8 @@
   <div class="text-center mb-4">
     <span class="ld-eyebrow"><i class="bi bi-calendar-heart"></i> Events</span>
     <h2 class="ld-section-title mt-2">Upcoming blood-donation drives</h2>
-    <p class="text-muted">Come to a camp near you — walk-ins welcome, and every pint counts.</p>
+    <p class="text-muted">Reserve a seat at a camp near you — no account needed. Every pint counts.</p>
+    {% if perms.donors.add_donationdrive %}<a href="{% url 'add_drive' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Organise a drive</a>{% endif %}
   </div>
 
   <div class="row g-3">
@@ -14,19 +15,45 @@
       <div class="ld-card u-{{ e.urgency }} p-3 h-100 d-flex gap-3">
         <div class="text-center" style="min-width:64px">
           <div class="ld-ic ic-red d-inline-grid"><i class="bi bi-calendar-event"></i></div>
+          <div class="fw-bold mt-1">{{ e.date|date:"d" }}</div>
+          <div class="small text-muted text-uppercase">{{ e.date|date:"M" }}</div>
         </div>
         <div class="flex-grow-1">
-          <div class="d-flex justify-content-between align-items-start">
+          <div class="d-flex justify-content-between align-items-start gap-2">
             <h6 class="fw-bold mb-1">{{ e.title }}</h6>
-            {% if e.urgency == 'critical' %}<span class="badge badge-urgency-critical">Critical need</span>{% endif %}
+            {% if e.urgency == 'critical' %}<span class="badge badge-urgency-critical">Critical need</span>
+            {% elif e.urgency == 'urgent' %}<span class="badge badge-urgency-urgent">Urgent</span>{% endif %}
           </div>
-          <div class="small"><i class="bi bi-calendar3 text-danger"></i> {{ e.date }} · {{ e.time }}</div>
-          <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ e.place }}</div>
-          <div class="small mt-1"><i class="bi bi-people text-danger"></i> {{ e.slots }} slots open</div>
-          <a href="{% url 'register' %}" class="btn btn-sm btn-outline-primary mt-2">Reserve a slot</a>
+          <div class="small"><i class="bi bi-calendar3 text-danger"></i> {{ e.date|date:"D, M j, Y" }} · {{ e.start_time|time:"H:i" }} – {{ e.end_time|time:"H:i" }}</div>
+          <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ e.place }}, {{ e.city }}</div>
+          {% if e.description %}<div class="small text-muted mt-1">{{ e.description }}</div>{% endif %}
+          {% with types=e.blood_types_needed.all %}{% if types %}
+          <div class="small mt-1"><span class="text-muted">Most needed:</span>
+            {% for bt in types %}<span class="ld-chip">{{ bt.name }}</span>{% endfor %}</div>
+          {% endif %}{% endwith %}
+          {% with left=e.slots_left %}
+          <div class="small mt-1"><i class="bi bi-people text-danger"></i>
+            {% if left %}{{ left }} of {{ e.slots }} seat{{ e.slots|pluralize }} left{% else %}<strong>Fully booked</strong>{% endif %}</div>
+          <div class="progress mt-1" style="height:6px" role="progressbar" aria-label="Seats booked">
+            <div class="progress-bar bg-danger" style="width: {% widthratio e.booked e.slots 100 %}%"></div>
+          </div>
+          {% if perms.donors.view_donationdrive %}
+            <a href="{% url 'drive_bookings' e.pk %}" class="btn btn-sm btn-light mt-2"><i class="bi bi-list-check"></i> Bookings ({{ e.booked }})</a>
+          {% endif %}
+          {% if e.id in my_drive_ids %}
+            <span class="badge badge-verified mt-2"><i class="bi bi-check2-circle"></i> You're booked</span>
+          {% elif left %}
+            <a href="{% url 'book_drive' e.pk %}" class="btn btn-sm btn-outline-primary mt-2">Reserve a seat</a>
+          {% endif %}
+          {% endwith %}
         </div>
       </div>
     </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-light border text-center py-5">
+      <i class="bi bi-calendar-x fs-1 text-danger d-block mb-2"></i>
+      No upcoming drives right now — check back soon.
+    </div></div>
     {% endfor %}
   </div>
 </div>

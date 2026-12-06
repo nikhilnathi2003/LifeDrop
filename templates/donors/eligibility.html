@@ -11,13 +11,17 @@
   <div class="row g-4">
     <div class="col-lg-5">
       <div class="ld-feature h-100">
-        <h5 class="fw-bold mb-3">Basic checklist</h5>
+        <h5 class="fw-bold mb-1">Quick self-check</h5>
+        <p class="small text-muted">Tick everything that's true for you.</p>
         {% for item, ok in checklist %}
-          <div class="d-flex align-items-center gap-2 py-2 border-bottom">
-            <i class="bi bi-check-circle-fill text-success"></i> <span>{{ item }}</span>
-          </div>
+          <label class="d-flex align-items-center gap-2 py-2 border-bottom" style="cursor:pointer">
+            <input type="checkbox" class="form-check-input mt-0 elig-box"> <span>{{ item }}</span>
+          </label>
         {% endfor %}
-        <p class="small text-muted mt-3 mb-0">This is general guidance — the donation centre does the final check.</p>
+        <div id="eligResult" class="alert alert-light border small mt-3 mb-2" aria-live="polite">
+          <i class="bi bi-hourglass text-danger"></i> <span>0 of {{ checklist|length }} checked.</span>
+        </div>
+        <p class="small text-muted mb-0">This is general guidance — the donation centre does the final check.</p>
       </div>
     </div>
     <div class="col-lg-7">
@@ -46,4 +50,18 @@
     <a href="{% url 'register' %}" class="btn btn-primary">Register as a donor</a>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const boxes = document.querySelectorAll('.elig-box'), box = document.getElementById('eligResult');
+  function update() {
+    const n = [...boxes].filter(b => b.checked).length, all = n === boxes.length;
+    box.className = 'alert small mt-3 mb-2 ' + (all ? 'alert-success' : 'alert-light border');
+    box.innerHTML = all
+      ? '<i class="bi bi-check-circle-fill"></i> <strong>Looks like you can donate!</strong> <a href="{% url "drives" %}" class="alert-link">Book a seat at a drive</a> or <a href="{% url "home" %}" class="alert-link">help a patient</a>.'
+      : '<i class="bi bi-hourglass text-danger"></i> ' + n + ' of ' + boxes.length + ' checked.';
+  }
+  boxes.forEach(b => b.addEventListener('change', update));
+</script>
 {% endblock %}

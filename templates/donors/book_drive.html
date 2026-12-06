@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reserve a seat – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-lg-6">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'drives' %}">Drives</a></li>
+      <li class="breadcrumb-item active">{{ drive.title }}</li>
+    </ol></nav>
+    <div class="ld-hero2 p-4 mb-3">
+      <h3 class="fw-bold mb-1">{{ drive.title }}</h3>
+      <div><i class="bi bi-calendar3 text-danger"></i> {{ drive.date|date:"D, M j, Y" }} · {{ drive.start_time|time:"H:i" }} – {{ drive.end_time|time:"H:i" }}</div>
+      <div class="text-muted"><i class="bi bi-geo-alt"></i> {{ drive.place }}, {{ drive.city }}</div>
+      <div class="small mt-1"><i class="bi bi-people text-danger"></i> {{ drive.slots_left }} seat{{ drive.slots_left|pluralize }} left</div>
+    </div>
+    <div class="card"><div class="card-body p-4">
+      <form method="post">{% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3"><label class="form-label fw-semibold">{{ field.label }}</label>{{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}</div>
+        {% endfor %}
+        <button class="btn btn-primary px-4"><i class="bi bi-calendar-check"></i> Reserve my seat</button>
+        <a href="{% url 'drives' %}" class="btn btn-light">Cancel</a>
+      </form>
+    </div></div>
+  </div></div>
+</div>
+{% endblock %}

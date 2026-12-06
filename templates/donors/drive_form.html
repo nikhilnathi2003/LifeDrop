@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Organise a drive – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-lg-7">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'drives' %}">Drives</a></li>
+      <li class="breadcrumb-item active">Organise a drive</li>
+    </ol></nav>
+    <h2 class="ld-section-title mb-1"><i class="bi bi-calendar-plus text-danger"></i> Organise a drive</h2>
+    <p class="text-muted">Staff only. The drive appears on the Drives page straight away.</p>
+    <div class="card"><div class="card-body p-4">
+      <form method="post" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors|striptags }}</div>{% endif %}
+        <div class="mb-3"><label class="form-label fw-semibold" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}
+          {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors.0 }}</div>{% endif %}</div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-4"><label class="form-label fw-semibold" for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>{{ form.date }}
+            {% if form.date.errors %}<div class="text-danger small">{{ form.date.errors.0 }}</div>{% endif %}</div>
+          <div class="col-sm-4"><label class="form-label fw-semibold" for="{{ form.start_time.id_for_label }}">{{ form.start_time.label }}</label>{{ form.start_time }}
+            {% if form.start_time.errors %}<div class="text-danger small">{{ form.start_time.errors.0 }}</div>{% endif %}</div>
+          <div class="col-sm-4"><label class="form-label fw-semibold" for="{{ form.end_time.id_for_label }}">{{ form.end_time.label }}</label>{{ form.end_time }}
+            {% if form.end_time.errors %}<div class="text-danger small">{{ form.end_time.errors.0 }}</div>{% endif %}</div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-4"><label class="form-label fw-semibold" for="{{ form.place.id_for_label }}">{{ form.place.label }}</label>{{ form.place }}
+            {% if form.place.errors %}<div class="text-danger small">{{ form.place.errors.0 }}</div>{% endif %}</div>
+          <div class="col-sm-4"><label class="form-label fw-semibold" for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>{{ form.city }}
+            {% if form.city.errors %}<div class="text-danger small">{{ form.city.errors.0 }}</div>{% endif %}</div>
+          <div class="col-sm-4"><label class="form-label fw-semibold" for="{{ form.slots.id_for_label }}">{{ form.slots.label }}</label>{{ form.slots }}
+            {% if form.slots.errors %}<div class="text-danger small">{{ form.slots.errors.0 }}</div>{% endif %}</div>
+        </div>
+        <fieldset class="mb-3"><legend class="form-label fw-semibold fs-6">{{ form.urgency.label }}</legend>
+          <div class="ld-radio-pills">{% for r in form.urgency %}<div class="form-check">{{ r.tag }}<label class="form-check-label" for="{{ r.id_for_label }}">{{ r.choice_label }}</label></div>{% endfor %}</div>
+        </fieldset>
+        <fieldset class="mb-3"><legend class="form-label fw-semibold fs-6">{{ form.blood_types_needed.label }}</legend>
+          <div class="ld-check-grid">{% for cb in form.blood_types_needed %}<div class="form-check">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}</div>
+        </fieldset>
+        <div class="mb-3"><label class="form-label fw-semibold" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>{{ form.description }}</div>
+        <button class="btn btn-primary px-4">Add drive</button>
+        <a href="{% url 'drives' %}" class="btn btn-light">Cancel</a>
+      </form>
+    </div></div>
+  </div></div>
+</div>
+{% endblock %}
