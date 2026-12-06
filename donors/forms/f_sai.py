@@ -1,7 +1,7 @@
 """Sai Srinivas Uppara — MessageForm, ReportForm, GuestOfferForm."""
 from django import forms
 
-from ..models import Message, GuestOffer
+from ..models import Message, GuestOffer, Report
 from ._base import bootstrap
 
 
@@ -62,17 +62,24 @@ class GuestOfferForm(forms.ModelForm):
         return cleaned
 
 
-# ReportForm (for reporting a request/message) per the roles slide.
-class ReportForm(forms.Form):
-    REASONS = [
-        ("spam", "Spam or scam"),
-        ("fake", "Looks fake"),
-        ("duplicate", "Duplicate request"),
-        ("other", "Other"),
-    ]
-    reason = forms.ChoiceField(choices=REASONS)
-    details = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
+class ReportForm(forms.ModelForm):
+    """Flag a request as spam / fake / duplicate. Saved as a Report for admins."""
+    class Meta:
+        model = Report
+        fields = ["reason", "details"]
+        # Lab 7/8: the reason is picked with radio buttons, labels set in Meta
+        widgets = {"reason": forms.RadioSelect,
+                   "details": forms.Textarea(attrs={
+                       "rows": 3, "placeholder": "Tell us what looks wrong (optional)"})}
+        labels = {"reason": "What is wrong with this request?", "details": "Details"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["reason"].choices = Report.REASONS     # no empty "-----" radio
         bootstrap(self.fields)
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("reason") == "other" and not (cleaned.get("details") or "").strip():
+            self.add_error("details", "Please describe the problem.")
+        return cleaned
