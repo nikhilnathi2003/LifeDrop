@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Community insights – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <span class="ld-eyebrow e-teal"><i class="bi bi-bar-chart-line"></i> Insights</span>
+    <h2 class="ld-section-title mt-2">What the community needs right now</h2>
+    <p class="text-muted">Live stats built from open requests and what people are searching for.</p>
+    <p class="small text-muted mb-0" id="live-status"><i class="bi bi-broadcast"></i> Numbers refresh every 30 seconds from <a href="{% url 'api:stats' %}">/api/stats/</a>.</p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="ld-statcard sc-red"><div class="n" data-live="open">{{ totals.open }}</div><div class="l">Open requests</div></div></div>
+    <div class="col-6 col-md-3"><div class="ld-statcard sc-teal"><div class="n" data-live="donors">{{ totals.donors }}</div><div class="l">Donors available</div></div></div>
+    <div class="col-6 col-md-3"><div class="ld-statcard sc-amber"><div class="n" data-live="fulfilled">{{ totals.fulfilled }}</div><div class="l">Lives helped</div></div></div>
+    <div class="col-6 col-md-3"><div class="ld-statcard sc-grape"><div class="n">{{ totals.searches }}</div><div class="l">Searches run</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="ld-feature h-100">
+        <h6 class="fw-bold mb-3">Most-needed blood types (open requests)</h6>
+        {% for r in by_type %}
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small"><span class="fw-semibold">{{ r.blood_type__name }}</span><span>{{ r.n }}</span></div>
+            <div class="progress" style="height:8px"><div class="progress-bar bg-danger" style="width: {% widthratio r.n max_type 100 %}%"></div></div>
+          </div>
+        {% empty %}<p class="text-muted small">No open requests right now.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="ld-feature h-100">
+        <h6 class="fw-bold mb-3">Cities with the most requests</h6>
+        {% for r in by_city %}
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small"><span class="fw-semibold">{{ r.city }}</span><span>{{ r.n }}</span></div>
+            <div class="progress" style="height:8px"><div class="progress-bar" style="width: {% widthratio r.n max_city 100 %}%; background:#0f9d8f"></div></div>
+          </div>
+        {% empty %}<p class="text-muted small">No data yet.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="ld-feature h-100">
+        <h6 class="fw-bold mb-3">By urgency</h6>
+        <div class="row text-center">
+          {% for label, count in by_urgency %}
+          <div class="col-4">
+            <div class="fw-bold fs-4 {% if label == 'Critical' %}text-danger{% elif label == 'Urgent' %}text-warning{% else %}text-secondary{% endif %}">{{ count }}</div>
+            <div class="small text-muted">{{ label }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="ld-feature h-100">
+        <h6 class="fw-bold mb-3">Most-searched blood types</h6>
+        {% for p in popular_searches %}
+          <a href="{% url 'advanced_search' %}" class="ld-chip text-decoration-none">{{ p.blood_type__name }} · {{ p.n }}</a>
+        {% empty %}<p class="text-muted small">No searches recorded yet.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="col-12" id="by-type">
+      <div class="ld-feature h-100">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h6 class="fw-bold mb-0">Where is {% if pick_type %}{{ pick_type }}{% else %}a blood type{% endif %} needed?</h6>
+          <form method="get" action="#by-type" class="d-flex gap-2">
+            <select name="type" class="form-select form-select-sm" aria-label="Blood type">
+              <option value="">Choose a type</option>
+              {% for t in blood_types %}<option value="{{ t.name }}" {% if t.name == pick_type %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-sm btn-primary">Show</button>
+          </form>
+        </div>
+        {% if pick_type %}
+          {% for city, n, units in type_cities %}
+            <div class="d-flex justify-content-between small border-bottom py-1">
+              <a href="{% url 'browse_cities' %}?city={{ city|urlencode }}" class="fw-semibold">{{ city }}</a>
+              <span>{{ n }} request{{ n|pluralize }} · {{ units }} unit{{ units|pluralize }}</span>
+            </div>
+          {% empty %}<p class="text-muted small mb-0">No open {{ pick_type }} requests right now.</p>{% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">Pick a blood type to see which cities have open requests for it.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+/* Week 7: consume our own JSON API with fetch(), no page reload */
+(function () {
+  const url = "{% url 'api:stats' %}";
+  function refresh() {
+    fetch(url, {headers: {"Accept": "application/json"}})
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(data => {
+        document.querySelectorAll("[data-live]").forEach(el => {
+          const v = data[el.dataset.live];
+          if (v !== undefined) el.textContent = v;
+        });
+        const st = document.getElementById("live-status");
+        if (st) st.dataset.updated = new Date().toLocaleTimeString();
+      })
+      .catch(() => {});
+  }
+  setInterval(refresh, 30000);
+})();
+</script>
+{% endblock %}

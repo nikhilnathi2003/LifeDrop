@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Search requests – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <span class="ld-eyebrow"><i class="bi bi-sliders"></i> Advanced search</span>
+    <h2 class="ld-section-title mt-2">Find exactly the right request</h2>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <form method="get" class="ld-feature h-auto" novalidate>
+        <h6 class="fw-bold mb-3">Filters</h6>
+        {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors|striptags }}</div>{% endif %}
+        <fieldset class="mb-3">
+          <legend class="form-label small fw-semibold mb-1">{{ form.blood_types.label }}</legend>
+          <div class="ld-check-grid">
+          {% for cb in form.blood_types %}
+            <div class="form-check">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>
+          {% endfor %}
+          </div>
+        </fieldset>
+        <label class="form-label small fw-semibold" for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
+        {{ form.city }}
+        <fieldset class="my-3">
+          <legend class="form-label small fw-semibold mb-1">{{ form.urgency.label }}</legend>
+          {% for cb in form.urgency %}
+            <div class="form-check form-check-inline">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>
+          {% endfor %}
+        </fieldset>
+        <label class="form-label small fw-semibold" for="{{ form.min_units.id_for_label }}">{{ form.min_units.label }}</label>
+        {{ form.min_units }}
+        {% if form.min_units.errors %}<div class="text-danger small">{{ form.min_units.errors.0 }}</div>{% endif %}
+        <fieldset class="my-3">
+          <legend class="form-label small fw-semibold mb-1">{{ form.sort.label }}</legend>
+          {% for r in form.sort %}
+            <div class="form-check">{{ r.tag }}<label class="form-check-label" for="{{ r.id_for_label }}">{{ r.choice_label }}</label></div>
+          {% endfor %}
+        </fieldset>
+        <button class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
+        <a href="{% url 'advanced_search' %}" class="btn btn-light w-100 mt-2">Clear filters</a>
+      </form>
+
+      {% if popular %}
+      <div class="ld-feature h-auto mt-3">
+        <h6 class="fw-bold">Most searched</h6>
+        {% for p in popular %}
+          <a href="?blood_types={{ p.blood_type }}&sort=new" class="ld-chip text-decoration-none">{{ p.blood_type__name }} · {{ p.n }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-9">
+      <p class="text-muted">{{ total }} matching request{{ total|pluralize }}.</p>
+      <div class="row g-3">
+        {% for r in results %}
+        <div class="col-sm-6">
+          <a href="{% url 'request_detail' r.pk %}" class="text-decoration-none text-reset">
+            <div class="ld-card u-{{ r.urgency }} p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start">
+                <span class="ld-type">{{ r.blood_type.name }}</span>
+                <span class="badge badge-urgency-{{ r.urgency }}">{{ r.get_urgency_display }}</span>
+              </div>
+              <div class="fw-semibold mt-2">{{ r.patient }}</div>
+              <div class="small text-muted"><i class="bi bi-hospital"></i> {{ r.hospital }}, {{ r.city }}</div>
+            </div>
+          </a>
+        </div>
+        {% empty %}<div class="col-12"><div class="alert alert-light border text-center py-5">No requests match these filters.</div></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
