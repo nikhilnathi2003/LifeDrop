@@ -10,12 +10,12 @@
     {% for g in guest_offers %}
     <div class="col-md-6"><div class="ld-feature">
       <div class="d-flex justify-content-between">
-        <span class="fw-semibold">{{ g.name }} <span class="badge bg-light text-dark">Guest</span></span>
+        <span class="fw-semibold">{{ g.name }} <span class="badge bg-light text-dark">Guest</span>{% if not g.is_read %} <span class="badge bg-danger">New</span>{% endif %}</span>
         <span class="small text-muted">{{ g.created_at|date:"M d" }}</span>
       </div>
       <div class="small">for <a href="{% url 'request_detail' g.request.pk %}">{{ g.request.patient }}</a>
         {% if g.blood_type %}· <span class="ld-chip">{{ g.blood_type.name }}</span>{% endif %}</div>
-      <div class="mt-1"><i class="bi bi-telephone text-danger"></i> <strong>{{ g.phone }}</strong>{% if g.email %} · {{ g.email }}{% endif %}</div>
+      <div class="mt-1">{% if g.phone %}<i class="bi bi-telephone text-danger"></i> <strong>{{ g.phone }}</strong>{% endif %}{% if g.phone and g.email %} · {% endif %}{% if g.email %}<i class="bi bi-envelope text-danger"></i> {{ g.email }}{% endif %}</div>
       {% if g.message %}<div class="small text-muted mt-1">“{{ g.message }}”</div>{% endif %}
     </div></div>
     {% endfor %}
@@ -26,9 +26,9 @@
     <div class="col-md-6">
       <h5 class="fw-bold">Received</h5>
       {% for m in received %}
-      <div class="ld-feature mb-2">
+      <div class="ld-feature h-auto mb-2">
         <div class="d-flex justify-content-between">
-          <a href="{% url 'thread' m.sender.username %}" class="fw-semibold text-decoration-none">{{ m.sender.username }}</a>
+          <a href="{% url 'thread' m.sender.username %}" class="fw-semibold text-decoration-none">{{ m.sender.username }}</a>{% if not m.is_read %} <span class="badge bg-danger">New</span>{% endif %}
           <span class="small text-muted">{{ m.created_at|date:"M d, H:i" }}</span>
         </div>
         {% if m.request %}<div class="small">re: <a href="{% url 'request_detail' m.request.pk %}">{{ m.request.patient }}</a></div>{% endif %}
@@ -40,9 +40,9 @@
     <div class="col-md-6">
       <h5 class="fw-bold">Sent</h5>
       {% for m in sent %}
-      <div class="ld-feature mb-2">
+      <div class="ld-feature h-auto mb-2">
         <div class="d-flex justify-content-between">
-          <span class="fw-semibold">To {{ m.receiver.username }}</span>
+          <a href="{% url 'thread' m.receiver.username %}" class="fw-semibold text-decoration-none">To {{ m.receiver.username }}</a>
           <span class="small text-muted">{{ m.created_at|date:"M d, H:i" }}</span>
         </div>
         {% if m.request %}<div class="small">re: <a href="{% url 'request_detail' m.request.pk %}">{{ m.request.patient }}</a></div>{% endif %}
