@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link href="{% static 'css/site.css' %}?v=9" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}?v=12" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -44,8 +44,12 @@
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="{% url 'advanced_search' %}"><i class="bi bi-sliders"></i> Advanced search</a></li>
             <li><a class="dropdown-item" href="{% url 'donor_directory' %}"><i class="bi bi-people"></i> Donor directory</a></li>
+            <li><a class="dropdown-item" href="{% url 'leaderboard' %}"><i class="bi bi-trophy"></i> Top donors</a></li>
+            <li><a class="dropdown-item" href="{% url 'insights' %}"><i class="bi bi-bar-chart-line"></i> Community insights</a></li>
+            <li><a class="dropdown-item" href="{% url 'browse_cities' %}"><i class="bi bi-geo-alt"></i> Browse by city</a></li>
             <li><a class="dropdown-item" href="{% url 'drives' %}"><i class="bi bi-calendar-heart"></i> Donation drives</a></li>
             <li><a class="dropdown-item" href="{% url 'eligibility' %}"><i class="bi bi-clipboard2-pulse"></i> Am I eligible?</a></li>
+            <li><a class="dropdown-item" href="{% url 'article_list' %}"><i class="bi bi-journal-text"></i> Learn: tips &amp; news</a></li>
             <li><a class="dropdown-item" href="{% url 'faq' %}"><i class="bi bi-question-circle"></i> FAQ</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{% url 'about' %}"><i class="bi bi-info-circle"></i> About</a></li>
@@ -70,6 +74,8 @@
               <li><a class="dropdown-item" href="{% url 'my_requests' %}">My requests</a></li>
               <li><a class="dropdown-item" href="{% url 'inbox' %}">Inbox</a></li>
               <li><a class="dropdown-item" href="{% url 'user_history' %}">My activity</a></li>
+              <li><a class="dropdown-item" href="{% url 'account_settings' %}">Account settings</a></li>
+              <li><a class="dropdown-item" href="{% url 'password_change' %}">Change password</a></li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <form method="post" action="{% url 'logout' %}" class="px-1">{% csrf_token %}
@@ -121,6 +127,7 @@
           <a href="{% url 'about' %}">About us</a>
           <a href="{% url 'team' %}">Our team</a>
           <a href="{% url 'contact' %}">Contact</a>
+          <a href="{% url 'api:index' %}">Developer API (JSON)</a>
         </div>
       </div>
       <div class="col-6 col-lg-2">
@@ -128,8 +135,10 @@
         <div class="d-flex flex-column gap-1 small">
           <a href="{% url 'register' %}">Become a donor</a>
           <a href="{% url 'login' %}">Donor login</a>
-          <a href="{% url 'home' %}#compat">Compatibility</a>
-          <a href="{% url 'home' %}#faq">FAQ</a>
+          <a href="{% url 'drives' %}">Donation drives</a>
+          <a href="{% url 'eligibility' %}">Compatibility</a>
+          <a href="{% url 'faq' %}">FAQ</a>
+          <a href="{% url 'article_list' %}">Tips &amp; news</a>
         </div>
       </div>
       <div class="col-lg-3">

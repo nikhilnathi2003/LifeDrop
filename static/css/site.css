@@ -299,3 +299,25 @@ body { background:
 .type-tile .t.t-sky     { background: linear-gradient(135deg,#38bdf8,#0369a1); color:#fff; }
 .type-tile .t.t-pink    { background: linear-gradient(135deg,#f472b6,#9d174d); color:#fff; }
 .type-tile .t.t-crimson { background: linear-gradient(135deg,#f87171,#991b1b); color:#fff; }
+
+/* Navbar search: at mid widths (992–1199px) the three fields got squeezed,
+   so hide the city box there (city is still on the home page + advanced search) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .ld-search input[name="city"] { display: none; }
+  .ld-search select { max-width: 120px !important; }
+}
+.progress-bar { transition: width .6s ease; }
+
+/* Radio buttons + checkboxes (forms using RadioSelect / CheckboxSelectMultiple) */
+.form-check-input:checked { background-color: var(--ld-red); border-color: var(--ld-red); }
+.form-check-input:focus { border-color: var(--ld-coral); box-shadow: 0 0 0 .2rem rgba(225,29,42,.18); }
+.ld-check-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .1rem .4rem; }
+.ld-check-grid .form-check { margin-bottom: 0; }
+.ld-radio-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ld-radio-pills .form-check { padding: .4rem .8rem .4rem 2rem; border: 1px solid var(--ld-line);
+  border-radius: 999px; background: #fff; margin: 0; }
+.ld-radio-pills .form-check:has(.form-check-input:checked) { border-color: var(--ld-red); background: var(--ld-rose-50); }
+
+/* "Back" / "Cancel" links (btn-link) in the brand colour instead of Bootstrap's blue */
+.btn-link { --bs-btn-color: var(--ld-crimson); --bs-btn-hover-color: var(--ld-red); --bs-btn-active-color: var(--ld-red); text-decoration: none; }
+.btn-link:hover { text-decoration: underline; }
