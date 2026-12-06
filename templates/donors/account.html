@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Account settings – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-lg-6">
+    <h2 class="ld-section-title mb-4">Account settings</h2>
+    <div class="card"><div class="card-body p-4">
+      <form method="post">{% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Username</label>
+          <input class="form-control" name="username" value="{{ user.username }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email</label>
+          <input class="form-control" type="email" name="email" value="{{ user.email }}">
+          <div class="form-text">Used for password reset and donation-offer alerts.</div>
+        </div>
+        <button class="btn btn-primary px-4">Save changes</button>
+      </form>
+    </div></div>
+    <div class="mt-3 d-flex gap-2">
+      <a href="{% url 'profile' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person"></i> Donor profile</a>
+      <a href="{% url 'password_change' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-key"></i> Change password</a>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

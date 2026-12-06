@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Top donors – LifeDrop{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <span class="ld-eyebrow e-amber"><i class="bi bi-trophy"></i> Leaderboard</span>
+    <h2 class="ld-section-title mt-2">Top donors</h2>
+    <p class="text-muted">Recognising the people who show up for patients the most.</p>
+  </div>
+
+  <div class="row justify-content-center"><div class="col-lg-8">
+    <div class="ld-feature">
+      {% for row in ranked %}
+      <div class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+        <div class="fw-bold text-center" style="width:2rem">
+          {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}{{ forloop.counter }}{% endif %}
+        </div>
+        <span class="ld-avatar" style="width:2.6rem;height:2.6rem">{{ row.profile.user.username|first|upper }}</span>
+        <div class="flex-grow-1">
+          <a href="{% url 'donor_public' row.profile.user.username %}" class="fw-semibold text-decoration-none">{{ row.profile.user.username }}</a>
+          {% if row.verified %}<span class="badge badge-verified"><i class="bi bi-patch-check"></i></span>{% endif %}
+          {% if row.profile.blood_type %}<span class="ld-chip">{{ row.profile.blood_type.name }}</span>{% endif %}
+          <div class="small text-muted">{{ row.offers }} offer{{ row.offers|pluralize }} · {{ row.posted }} request{{ row.posted|pluralize }} · {{ row.bookings }} drive{{ row.bookings|pluralize }}</div>
+        </div>
+        <div class="text-end"><div class="fw-bold text-danger fs-5">{{ row.points }}</div><div class="small text-muted">points</div></div>
+      </div>
+      {% empty %}
+      <p class="text-muted text-center py-4">No donor activity yet — be the first to offer or book a drive!</p>
+      {% endfor %}
+    </div>
+    <p class="small text-muted mt-2 text-center">Points: 10 per offer · 5 per request posted · 15 per drive booking · 20 for a verified donor card.</p>
+  </div></div>
+</div>
+{% endblock %}

@@ -6,6 +6,9 @@
     <h2 class="ld-section-title mb-0">Welcome back, {{ user.username }}</h2>
     <span class="badge badge-verified fs-6"><i class="bi {{ level_icon }}"></i> {{ level }}</span>
   </div>
+  <p class="small text-muted mb-4" id="session-info"><i class="bi bi-clock-history"></i>
+    {% if last_login %}Your previous login was {{ last_login|date:"M j, Y, H:i" }}.{% elif login_time %}This is your first login. Welcome!{% else %}Your last login was more than one hour ago.{% endif %}
+    · Session ends {{ session_expires|date:"M j, H:i" }}</p>
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-md-3"><div class="ld-feature text-center py-3"><div class="stat-num text-danger fw-bold fs-3">{{ open_count }}</div><div class="small text-muted">My open requests</div></div></div>
@@ -37,6 +40,36 @@
             <span class="badge bg-{% if r.status == 'open' %}success{% elif r.status == 'matched' %}warning text-dark{% else %}secondary{% endif %}">{{ r.get_status_display }}</span>
           </div>
         {% empty %}<p class="text-muted small">You haven’t posted any requests. <a href="{% url 'post_request' %}">Post one</a>.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <div class="ld-feature h-100">
+        <h6 class="fw-bold mb-1"><i class="bi bi-heart-pulse-fill text-danger"></i> Requests you can help with</h6>
+        {% if not profile.blood_type %}
+          <p class="text-muted small mb-0"><a href="{% url 'profile' %}">Add your blood type</a> to see patients you can donate to.</p>
+        {% else %}
+          <p class="small text-muted">{{ profile.blood_type.name }} can give to: {% for t in profile.blood_type.recipient_type_names %}<span class="match-pill">{{ t }}</span> {% endfor %}</p>
+          {% for r in can_help %}
+            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+              <a href="{% url 'request_detail' r.pk %}" class="text-decoration-none"><span class="ld-chip">{{ r.blood_type.name }}</span> {{ r.patient }} <span class="small text-muted">· {{ r.city }}</span></a>
+              <span class="badge badge-urgency-{{ r.urgency }}">{{ r.get_urgency_display }}</span>
+            </div>
+          {% empty %}<p class="text-muted small mb-0">No open requests match your blood type right now.</p>{% endfor %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="ld-feature h-100">
+        <h6 class="fw-bold mb-3"><i class="bi bi-calendar-check text-danger"></i> My drive bookings</h6>
+        {% for b in bookings %}
+          <div class="border-bottom py-2 small">
+            <div class="fw-semibold">{{ b.drive.title }}</div>
+            <div class="text-muted">{{ b.drive.date|date:"D, M j" }} · {{ b.drive.start_time|time:"H:i" }} · {{ b.drive.place }}</div>
+          </div>
+        {% empty %}<p class="text-muted small mb-0">No bookings yet. <a href="{% url 'drives' %}">Find a drive</a>.</p>{% endfor %}
       </div>
     </div>
   </div>

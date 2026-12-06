@@ -31,6 +31,11 @@
           </div>
         </div>
       </div>
+      {% if user.is_authenticated and user != donor.user %}
+        <a href="{% url 'thread' donor.user.username %}" class="btn btn-primary mt-4"><i class="bi bi-chat-dots"></i> Message {{ donor.user.username }}</a>
+      {% elif not user.is_authenticated %}
+        <p class="small text-muted mt-4 mb-0"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in</a> to message this donor.</p>
+      {% endif %}
     </div></div>
   </div></div>
 </div>
