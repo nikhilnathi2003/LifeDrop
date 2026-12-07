@@ -9,6 +9,15 @@ class RequestForm(forms.ModelForm):
     class Meta:
         model = BloodRequest
         fields = ["patient", "blood_type", "hospital", "city", "units", "urgency", "status", "notes"]
+        # Lab 8: custom labels and help text set in the ModelForm's Meta class
+        labels = {
+            "patient": "Patient name or title",
+            "blood_type": "Blood type needed",
+            "hospital": "Hospital",
+            "units": "Units needed",
+            "notes": "Notes for donors",
+        }
+        help_texts = {"units": "Between 1 and 20 units."}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -25,6 +34,8 @@ class RequestForm(forms.ModelForm):
         units = self.cleaned_data.get("units")
         if units is not None and units < 1:
             raise forms.ValidationError("At least one unit is required.")
+        if units is not None and units > 20:
+            raise forms.ValidationError("Please enter 20 units or fewer.")
         return units
 
 
