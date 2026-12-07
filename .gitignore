@@ -12,3 +12,7 @@ media/
 .idea/
 .vscode/
 .DS_Store
+staticfiles/
+
+# secrets
+.env

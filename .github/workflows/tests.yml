@@ -1,0 +1,27 @@
+# Week 10: CI — every push / pull request runs the Django checks and test suite
+name: Django tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: System check
+        run: python manage.py check
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+      - name: Fresh database + demo data
+        run: python manage.py migrate --noinput && python manage.py loaddata initial_data
+      - name: Static files collect (WhiteNoise)
+        run: python manage.py collectstatic --noinput
+      - name: Run tests
+        run: python manage.py test donors -v 2

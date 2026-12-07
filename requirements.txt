@@ -1,2 +1,11 @@
 Django==6.1.1
 Pillow==12.3.0
+# Week 7: REST + GraphQL APIs
+djangorestframework==3.18.3
+graphene-django==3.2.3
+# Week 9: task queue (RabbitMQ broker in docker-compose)
+celery==5.7.0
+# Week 8/10: production servers (WSGI and ASGI) + static files
+gunicorn==27.0.1
+uvicorn==0.55.0
+whitenoise==6.12.0
