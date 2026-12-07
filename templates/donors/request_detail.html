@@ -29,9 +29,11 @@
       <hr>
       <p class="mb-1"><i class="bi bi-hospital text-danger"></i> <strong>{{ request_obj.hospital }}</strong>, {{ request_obj.city }}</p>
       <p class="mb-1"><i class="bi bi-droplet text-danger"></i> {{ request_obj.units }} unit{{ request_obj.units|pluralize }} of {{ request_obj.blood_type.name }}</p>
+      <p class="mb-1 small"><i class="bi bi-arrow-left-right text-danger"></i> Compatible donors:
+        {% for t in compatible_types %}<span class="match-pill">{{ t }}</span> {% endfor %}</p>
       <p class="mb-1 text-muted">Posted by <strong>{{ request_obj.requester.username }}</strong>
         {% if request_obj.requester.donor_profile.is_verified %}<span class="badge badge-verified"><i class="bi bi-patch-check"></i> Verified donor</span>{% endif %}
-        · {{ request_obj.created_at|date:"M d, Y" }}</p>
+        · {{ request_obj.created_at|date:"M d, Y" }} <span class="small">({{ request_obj.created_at|timesince }} ago)</span></p>
       {% if request_obj.notes %}<p class="mt-2">{{ request_obj.notes|linebreaksbr }}</p>{% endif %}
 
       {% if images %}
@@ -47,6 +49,7 @@
           </div>
         {% endfor %}
       </div>
+      <a href="{% url 'request_gallery' request_obj.pk %}" class="small"><i class="bi bi-images"></i> View all photos</a>
       {% endif %}
     </div></div>
 
@@ -58,23 +61,49 @@
         <div class="border-start border-3 border-danger ps-3 py-2 mb-2">
           <div class="fw-semibold">{{ g.name }} <span class="badge bg-light text-dark">Guest</span>
             {% if g.blood_type %}<span class="ld-chip">{{ g.blood_type.name }}</span>{% endif %}</div>
-          <div class="small"><i class="bi bi-telephone text-danger"></i> {{ g.phone }}{% if g.email %} · <i class="bi bi-envelope"></i> {{ g.email }}{% endif %}</div>
+          <div class="small">{% if g.phone %}<i class="bi bi-telephone text-danger"></i> {{ g.phone }}{% endif %}{% if g.phone and g.email %} · {% endif %}{% if g.email %}<i class="bi bi-envelope"></i> {{ g.email }}{% endif %}</div>
           {% if g.message %}<div class="small text-muted">{{ g.message }}</div>{% endif %}
         </div>
       {% endfor %}
       {% for m in donor_offers %}
         <div class="border-start border-3 border-success ps-3 py-2 mb-2">
-          <div class="fw-semibold">{{ m.sender.username }} <span class="badge badge-verified">Member</span></div>
+          <div class="fw-semibold">{{ m.sender.username }} <span class="badge badge-verified">Member</span>
+            <a href="{% url 'thread' m.sender.username %}" class="small ms-1"><i class="bi bi-reply"></i> Reply</a></div>
           <div class="small text-muted">{{ m.body }}</div>
         </div>
       {% endfor %}
       {% if not guest_offers and not donor_offers %}<p class="text-muted small mb-0">No offers yet — share your request to reach more donors.</p>{% endif %}
     </div></div>
+
+    {% if request_obj.status != 'fulfilled' %}
+    <div class="card mt-3"><div class="card-body">
+      <h6 class="fw-bold"><i class="bi bi-person-check-fill text-success"></i> Donors who can help</h6>
+      <p class="small text-muted">Available donors with a compatible blood type{% if matching_donors %}, nearest city first{% endif %}.</p>
+      {% for d in matching_donors %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="ld-avatar" style="width:2.2rem;height:2.2rem">{{ d.user.username|first|upper }}</span>
+            <div><a href="{% url 'donor_public' d.user.username %}" class="fw-semibold text-decoration-none">{{ d.user.username }}</a>
+              <div class="small text-muted"><span class="ld-chip">{{ d.blood_type.name }}</span> {{ d.city|default:"" }}</div></div>
+          </div>
+          <a href="{% url 'thread' d.user.username %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-chat-dots"></i> Ask</a>
+        </div>
+      {% empty %}<p class="text-muted small mb-0">No matching donors are available right now.</p>{% endfor %}
+    </div></div>
+    {% endif %}
     {% endif %}
   </div>
 
   <div class="col-lg-5">
-    {% if user.is_authenticated and user != request_obj.requester %}
+    {% if request_obj.status == 'fulfilled' and user != request_obj.requester %}
+      <div class="card mb-3 border-success"><div class="card-body text-center">
+        <span class="ld-ic ic-teal mb-2 d-inline-grid"><i class="bi bi-check2-circle"></i></span>
+        <h6 class="fw-bold">This request has been fulfilled</h6>
+        <p class="small text-muted mb-2">Thank you to everyone who helped. Other patients still need donors.</p>
+        <a href="{% url 'home' %}" class="btn btn-outline-primary btn-sm">See open requests</a>
+      </div></div>
+
+    {% elif user.is_authenticated and user != request_obj.requester %}
       <div class="card mb-3 border-danger"><div class="card-body text-center">
         <h6 class="fw-bold">Can you help?</h6>
         <form method="post" action="{% url 'offer_to_donate' request_obj.pk %}">{% csrf_token %}
@@ -105,6 +134,7 @@
               <button class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-arrow-counterclockwise"></i> Reopen request</button>
             </form>
           {% endif %}
+          <a href="{% url 'delete_request' request_obj.pk %}" class="btn btn-link btn-sm text-danger"><i class="bi bi-trash3"></i> Delete request</a>
         </div>
       </div></div>
 
@@ -122,6 +152,17 @@
         <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-sm">Register</a>
       </div></div>
     {% endif %}
+
+    <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
+      <button type="button" class="btn btn-light btn-sm" id="shareBtn"><i class="bi bi-share"></i> <span>Share request</span></button>
+      {% if user != request_obj.requester %}
+        {% if already_reported %}
+          <span class="btn btn-light btn-sm disabled"><i class="bi bi-flag"></i> Reported</span>
+        {% else %}
+          <a href="{% url 'report_request' request_obj.pk %}" class="btn btn-light btn-sm text-muted"><i class="bi bi-flag"></i> Report</a>
+        {% endif %}
+      {% endif %}
+    </div>
   </div>
 </div>
 
@@ -136,4 +177,19 @@
 {% empty %}<p class="text-muted">No reviews yet.</p>{% endfor %}
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Share: native share sheet on phones, copy the link everywhere else
+  document.getElementById('shareBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget, label = btn.querySelector('span'), url = window.location.href;
+    try {
+      if (navigator.share) { await navigator.share({title: document.title, url}); return; }
+      await navigator.clipboard.writeText(url);
+      label.textContent = 'Link copied!';
+    } catch (err) { label.textContent = 'Copy failed'; }
+    setTimeout(() => label.textContent = 'Share request', 2000);
+  });
+</script>
 {% endblock %}
